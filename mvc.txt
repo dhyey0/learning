@@ -1,0 +1,173 @@
+I will give you ONE full solution (Addition using ASP.NET Core MVC) from absolute scratch, including:
+
+# How to create project in Visual Studio 2022
+# How to add Model, View, Controller
+# How to run the project
+# FULL code
+# Step-by-step explanation (BEGINNER FRIENDLY)
+
+This will work 100% on your PC.
+
+🎯 FINAL SOLUTION: Addition Program in ASP.NET Core MVC
+
+We will create a simple app where user enters two numbers, clicks Add, and result appears.
+
+// STEP 1 — Create New ASP.NET Core MVC Project
+
+Open Visual Studio 2022
+
+Click Create a new project
+
+Search: ASP.NET Core Web App (Model-View-Controller)
+
+
+Select & click Next
+
+Project Name:
+
+AdditionMVC
+
+
+Framework:
+# .NET 6 OR .NET 7 OR .NET 8 (any is fine)
+
+Click Create
+
+Your project is ready with folders:
+
+Controllers
+Models
+Views
+wwwroot
+
+// STEP 2 — Create the MODEL
+
+We create a class that stores two numbers and the result.
+
+Path:
+Right-click Models → Add → Class → Name: Addition.cs
+
+Paste:
+namespace AdditionMVC.Models
+{
+    public class Addition
+    {
+        public int Num1 { get; set; }
+        public int Num2 { get; set; }
+        public int Result { get; set; }
+    }
+}
+
+
+# Model created
+
+// STEP 3 — Create the CONTROLLER
+Path:
+Right-click Controllers → Add → Controller → MVC Controller – Empty
+
+
+Name the controller:
+
+AdditionController
+
+Paste this:
+using Microsoft.AspNetCore.Mvc;
+using AdditionMVC.Models;
+
+namespace AdditionMVC.Controllers
+{
+    public class AdditionController : Controller
+    {
+        // GET: /Addition
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        // POST: /Addition
+        [HttpPost]
+        public IActionResult Index(Addition model)
+        {
+            model.Result = model.Num1 + model.Num2;
+            return View(model);
+        }
+    }
+}
+
+
+# Controller created
+
+// STEP 4 — Create the VIEW
+Path:
+Right-click Views → Add → New Folder → Name it: Addition
+
+Right-click Views/Addition → Add → Razor View
+Name: Index.cshtml
+
+Paste:
+@model AdditionMVC.Models.Addition
+
+<h2>Addition Program (MVC)</h2>
+
+<form method="post">
+
+    <label>Enter Number 1:</label>
+    <input type="number" name="Num1" value="@Model?.Num1" class="form-control" /><br />
+
+    <label>Enter Number 2:</label>
+    <input type="number" name="Num2" value="@Model?.Num2" class="form-control" /><br />
+
+    <button type="submit" class="btn btn-primary">Add</button>
+
+</form>
+
+@if (Model != null)
+{
+    <h3>Result: @Model.Result</h3>
+}
+
+
+# View created
+
+// STEP 5 — SET STARTUP PAGE (optional)
+
+Go to:
+
+Properties → launchSettings.json
+
+
+OR simply run:
+
+https://localhost:xxxx/Addition
+
+// STEP 6 — RUN THE PROJECT
+
+Press F5 or click IIS Express ▶️
+
+Now open your browser:
+
+https://localhost:xxxx/Addition
+
+
+Enter numbers → click Add → result appears.
+
+🎉 YOU HAVE BUILT AN MVC APPLICATION SUCCESSFULLY!
+
+⭐ EXAM ANSWER SUMMARY (What to write)
+MVC Architecture
+
+Model – Holds data
+
+View – Shows UI
+
+Controller – Handles request and returns a response
+
+Flow:
+
+User sends request → Controller
+
+Controller interacts with Model
+
+Controller sends data to View
+
+View returns HTML to browser

@@ -1,0 +1,131 @@
+// 1. Create the Project in Visual Studio 2022
+Step 1 — Open Visual Studio
+
+Click Create a new project
+
+Search ASP.NET Web Application (.NET Framework)
+
+Click Next
+
+Step 2 — Configure Project
+
+Project Name: DynamicControlsDemo
+
+Choose any folder
+
+Click Create
+
+Step 3 — Choose Template
+
+Select Web Forms
+
+Keep .NET Framework 4.7.2 or 4.8
+
+Click Create
+
+Visual Studio will create:
+
+Default.aspx
+
+Default.aspx.cs
+
+We will use Default.aspx for GUI design.
+
+// 2. GUI Design (Front-End)
+
+Paste this code inside Default.aspx (Design/Source View)
+
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="DynamicControlsDemo.Default" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Generate Dynamic Controls</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div style="margin:20px;">
+
+            <asp:DropDownList ID="ddlControls" runat="server">
+                <asp:ListItem Text="LinkButton" Value="LinkButton"></asp:ListItem>
+                <asp:ListItem Text="HyperLink" Value="HyperLink"></asp:ListItem>
+                <asp:ListItem Text="ImageButton" Value="ImageButton"></asp:ListItem>
+            </asp:DropDownList>
+
+            &nbsp;&nbsp;
+
+            <asp:TextBox ID="txtCount" runat="server"></asp:TextBox>
+
+            &nbsp;&nbsp;
+
+            <asp:Button ID="btnGenerate" runat="server" Text="Generate Controls" OnClick="btnGenerate_Click" />
+
+            <br /><br />
+
+            <asp:PlaceHolder ID="phControls" runat="server"></asp:PlaceHolder>
+
+        </div>
+    </form>
+</body>
+</html>
+
+// 3. Backend C# Code (Dynamic Control Creation)
+
+Paste inside Default.aspx.cs
+
+using System;
+using System.Web.UI.WebControls;
+
+namespace DynamicControlsDemo
+{
+    public partial class Default : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+        }
+
+        protected void btnGenerate_Click(object sender, EventArgs e)
+        {
+            phControls.Controls.Clear();  // clear old controls
+
+            int count;
+
+            // Validate numeric input
+            if (!int.TryParse(txtCount.Text, out count))
+            {
+                phControls.Controls.Add(new Literal { Text = "Enter valid number" });
+                return;
+            }
+
+            string selectedControl = ddlControls.SelectedValue;
+
+            for (int i = 1; i <= count; i++)
+            {
+                if (selectedControl == "LinkButton")
+                {
+                    LinkButton lb = new LinkButton();
+                    lb.Text = "LinkButton " + i;
+                    lb.ID = "lb" + i;
+                    phControls.Controls.Add(lb);
+                }
+                else if (selectedControl == "HyperLink")
+                {
+                    HyperLink hl = new HyperLink();
+                    hl.Text = "HyperLink " + i;
+                    hl.NavigateUrl = "https://google.com";
+                    hl.ID = "hl" + i;
+                    phControls.Controls.Add(hl);
+                }
+                else if (selectedControl == "ImageButton")
+                {
+                    ImageButton ib = new ImageButton();
+                    ib.ImageUrl = "https://via.placeholder.com/50";
+                    ib.ID = "img" + i;
+                    phControls.Controls.Add(ib);
+                }
+
+                phControls.Controls.Add(new Literal { Text = "<br/>" });
+            }
+        }
+    }
+}

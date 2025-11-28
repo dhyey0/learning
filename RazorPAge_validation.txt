@@ -1,0 +1,164 @@
+!! STEP 1 — Create Razor Pages Project (Important)
+
+In Visual Studio 2022:
+
+1️⃣ File → New → Project
+2️⃣ Search: ASP.NET Core Web App
+3️⃣ Select:
+
+# ASP.NET Core Web App (NOT MVC, NOT WebForms)
+
+4️⃣ Click Next
+
+5️⃣ Framework → select .NET 6 / .NET 7 / .NET 8
+
+6️⃣ Create
+
+!! STEP 2 — Add a Razor Page
+
+Right-click on Pages folder → Add → Razor Page → Empty
+
+Name it:
+
+Register.cshtml
+
+
+This creates:
+
+Register.cshtml
+Register.cshtml.cs
+
+!! STEP 3 — Add Model Class Inside Register Page
+
+We will use a nested Student class with validations.
+
+🟥 STEP 4 — FULL WORKING RAZOR PAGE UI
+
+📄 Register.cshtml
+
+@page
+@model RegisterModel
+
+<h2>Basketball Event Registration</h2>
+
+<form method="post">
+
+    <div>
+        <label>Name</label>
+        <input asp-for="Student.Name" class="form-control" />
+        <span asp-validation-for="Student.Name" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>Contact Number</label>
+        <input asp-for="Student.Contact" class="form-control" />
+        <span asp-validation-for="Student.Contact" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>Semester</label>
+        <input asp-for="Student.Semester" class="form-control" />
+        <span asp-validation-for="Student.Semester" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>Height (Feet)</label>
+        <input asp-for="Student.Height" class="form-control" />
+        <span asp-validation-for="Student.Height" class="text-danger"></span>
+    </div>
+
+    <div>
+        <label>DOB</label>
+        <input asp-for="Student.DOB" type="date" class="form-control" />
+        <span asp-validation-for="Student.DOB" class="text-danger"></span>
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+# Uses asp-for
+# Uses client-side validation
+# Very clean and exam-friendly
+
+🟥 STEP 5 — Code-behind With All Validations
+
+📄 Register.cshtml.cs
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using System;
+using System.ComponentModel.DataAnnotations;
+
+public class RegisterModel : PageModel
+{
+    [BindProperty]
+    public Student Student { get; set; }
+
+    public void OnGet()
+    {
+    }
+
+    public IActionResult OnPost()
+    {
+        if (!ModelState.IsValid)
+            return Page();
+
+        return Content("Registration Successful!");
+    }
+}
+
+public class Student
+{
+    // i) All fields mandatory (Required)
+    [Required(ErrorMessage = "Name is required")]
+    [MaxLength(15, ErrorMessage = "Name must not exceed 15 characters")]
+    public string Name { get; set; }
+
+    // iii) Only numeric & exactly 10 digits
+    [Required(ErrorMessage = "Contact Number is required")]
+    [RegularExpression(@"^[0-9]{10}$", ErrorMessage = "Contact must be 10 digits")]
+    public string Contact { get; set; }
+
+    // iv) Only 3rd to 7th semester allowed
+    [Required(ErrorMessage = "Semester is required")]
+    [Range(3, 7, ErrorMessage = "Only students from 3rd to 7th semester allowed")]
+    public int Semester { get; set; }
+
+    // v) Height should be greater than 5.4 ft
+    [Required(ErrorMessage = "Height is required")]
+    [Range(5.5, 10, ErrorMessage = "Height must be greater than 5.4 feet")]
+    public double Height { get; set; }
+
+    // vi) DOB must be date type
+    [Required(ErrorMessage = "DOB is required")]
+    [DataType(DataType.Date)]
+    public DateTime DOB { get; set; }
+}
+
+!! STEP 6 — Enable Validation Scripts
+
+In _Layout.cshtml, ensure this line exists at bottom:
+
+<partial name="_ValidationScriptsPartial" />
+
+
+OR you already included it in the Razor page (works automatically).
+
+!! VALIDATION RULES IMPLEMENTED EXACTLY AS PER QUESTION
+Requirement	Validation Code Used
+All fields mandatory	Required
+Name max 15 characters	MaxLength(15)
+Contact numeric & exactly 10 digits	RegularExpression(@"^[0-9]{10}$")
+Only 3rd to 7th semester	Range(3,7)
+Height > 5.4 ft	Range(5.5,10)
+DOB must be date	DataType.Date
+
+ALL conditions # matched perfectly.

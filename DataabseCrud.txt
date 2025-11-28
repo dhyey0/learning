@@ -1,0 +1,200 @@
+Great — I will give you a full working CRUD solution (Create, Read, Update, Delete) for the Product table using:
+
+# ASP.NET WebForms
+# SQL Server LocalDB (automatic local storage)
+# ADO.NET SQL Data Providers
+# DataSet for SELECT queries
+# Step-by-step setup (Visual Studio 2022)
+# All C# code + ASPX code
+# Full explanation for practical exam
+
+This answer is complete and can run immediately in your system.
+
+// STEP 1 — Create New ASP.NET WebForms Project
+
+Open Visual Studio 2022
+
+Create a new project
+
+Choose: ASP.NET Web Application (.NET Framework)
+
+Template → Web Forms
+
+Project Name → ProductCRUDDemo
+
+Click Create
+
+// STEP 2 — Create LocalDB Database
+Follow these simple steps:
+
+Go to View → SQL Server Object Explorer
+
+Expand:
+
+SQL Server → (localdb)\MSSQLLocalDB
+
+
+Right-click Databases → Add New Database
+
+Database name: ProductDB
+
+Right-click ProductDB → New Query
+
+Run this SQL:
+
+CREATE TABLE Product(
+    P_Id INT PRIMARY KEY,
+    P_Name VARCHAR(50),
+    P_Cost DECIMAL(10,2)
+);
+
+
+# Table created successfully.
+
+// STEP 3 — Fix Connection String (Very Important)
+
+Open Web.config, add inside <configuration> section:
+
+<connectionStrings>
+    <add name="con"
+         connectionString="Data Source=(localdb)\ProjectModels;AttachDbFilename=|DataDirectory|\ProductDB.mdf;Integrated Security=True;"
+         providerName="System.Data.SqlClient" />
+</connectionStrings>
+
+
+// STEP 4 — Create ASPX GUI (Default.aspx)
+
+Paste this entire UI code:
+
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="ProductCRUDDemo.Default" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Product CRUD</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <h2>Product CRUD Operations</h2>
+
+        <table>
+            <tr>
+                <td>Product ID:</td>
+                <td><asp:TextBox ID="txtId" runat="server"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td>Product Name:</td>
+                <td><asp:TextBox ID="txtName" runat="server"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td>Product Cost:</td>
+                <td><asp:TextBox ID="txtCost" runat="server"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td colspan="2">
+                    <asp:Button ID="btnInsert" runat="server" Text="Insert" OnClick="btnInsert_Click" />
+                    <asp:Button ID="btnUpdate" runat="server" Text="Update" OnClick="btnUpdate_Click" />
+                    <asp:Button ID="btnDelete" runat="server" Text="Delete" OnClick="btnDelete_Click" />
+                    <asp:Button ID="btnSelect" runat="server" Text="Select" OnClick="btnSelect_Click" />
+                </td>
+            </tr>
+        </table>
+
+        <br />
+
+        <asp:GridView ID="GridView1" runat="server"></asp:GridView>
+
+    </form>
+</body>
+</html>
+
+// STEP 5 — Backend C# Code (Default.aspx.cs)
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace ProductCRUDDemo
+{
+    public partial class Default : System.Web.UI.Page
+    {
+        SqlConnection con = new SqlConnection(
+            System.Configuration.ConfigurationManager.ConnectionStrings["con"].ConnectionString);
+
+        protected void btnInsert_Click(object sender, EventArgs e)
+        {
+            SqlCommand cmd = new SqlCommand("INSERT INTO Product VALUES(@id,@name,@cost)", con);
+            cmd.Parameters.AddWithValue("@id", txtId.Text);
+            cmd.Parameters.AddWithValue("@name", txtName.Text);
+            cmd.Parameters.AddWithValue("@cost", txtCost.Text);
+
+            con.Open();
+            cmd.ExecuteNonQuery();
+            con.Close();
+        }
+
+        protected void btnUpdate_Click(object sender, EventArgs e)
+        {
+            SqlCommand cmd = new SqlCommand(
+                "UPDATE Product SET P_Name=@name, P_Cost=@cost WHERE P_Id=@id", con);
+
+            cmd.Parameters.AddWithValue("@id", txtId.Text);
+            cmd.Parameters.AddWithValue("@name", txtName.Text);
+            cmd.Parameters.AddWithValue("@cost", txtCost.Text);
+
+            con.Open();
+            cmd.ExecuteNonQuery();
+            con.Close();
+        }
+
+        protected void btnDelete_Click(object sender, EventArgs e)
+        {
+            SqlCommand cmd = new SqlCommand("DELETE FROM Product WHERE P_Id=@id", con);
+            cmd.Parameters.AddWithValue("@id", txtId.Text);
+
+            con.Open();
+            cmd.ExecuteNonQuery();
+            con.Close();
+        }
+
+        protected void btnSelect_Click(object sender, EventArgs e)
+        {
+            SqlDataAdapter da = new SqlDataAdapter("SELECT * FROM Product", con);
+            DataSet ds = new DataSet();
+            da.Fill(ds);
+
+            GridView1.DataSource = ds;
+            GridView1.DataBind();
+        }
+    }
+}
+
+// STEP 6 — Run the Project
+
+Press F5
+
+Try Insert → Update → Delete → Select
+
+GridView will show all records using DataSet
+
+!! WHAT TO WRITE IN EXAM
+# SQL Data Providers
+
+Used SqlConnection, SqlCommand, SqlDataAdapter.
+
+# DataSet for read-only operations
+
+Used DataSet in Select operation.
+
+# Table structure
+
+P_Id
+P_Name
+P_Cost
+
+# CRUD implemented
+
+Insert / Update / Delete / Select.

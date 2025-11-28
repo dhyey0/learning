@@ -1,0 +1,184 @@
+⭐ PART 1 — HOW TO CREATE THIS PROJECT FROM SCRATCH
+# Step 1: Open Visual Studio 2022
+
+Click:
+
+File → New → Project
+
+# Step 2: Select Template
+
+Search:
+
+ASP.NET Web Application (.NET Framework)
+
+
+Then click Next.
+
+# Step 3: Project Name
+
+Give name:
+
+ChatApplication
+
+
+Click Create.
+
+# Step 4: Select Web Forms Template
+
+You will see:
+
+Empty
+
+Web Forms
+
+MVC
+
+Web API
+
+SPA
+
+👉 Select Web Forms
+Click Create
+
+This generates the project with:
+
+# Default.aspx
+# Global.asax
+# Web.config
+
+⭐ PART 2 — CREATE CHAT PAGE
+# Step 5: Add Chat Page
+
+Right-click project → Add → Web Form
+
+Name it:
+
+chatapp.aspx
+
+⭐ PART 3 — ADD UI CODE IN chatapp.aspx
+
+Paste this clean final UI:
+
+<%@ Page Language="C#" AutoEventWireup="true" CodeFile="chatapp.aspx.cs" Inherits="chatapp" %>
+
+<!DOCTYPE html>
+<html>
+<body>
+<form id="form1" runat="server">
+
+    <h2>Simple Chat Application</h2>
+
+    <asp:TextBox ID="TextBox1" runat="server" 
+        TextMode="MultiLine" ReadOnly="true"
+        Height="250px" Width="500px"></asp:TextBox>
+
+    <br /><br />
+
+    Name: <asp:TextBox ID="TextBox2" runat="server"></asp:TextBox>
+    <br /><br />
+
+    Message: <asp:TextBox ID="TextBox3" runat="server"></asp:TextBox>
+    <br /><br />
+
+    <asp:Button ID="Button1" runat="server" Text="Send" OnClick="Button1_Click" />
+    &nbsp;&nbsp;
+    <asp:Button ID="Button2" runat="server" Text="Clear Chat" OnClick="Button2_Click" />
+
+</form>
+</body>
+</html>
+
+⭐ PART 4 — ADD CHAT LOGIC IN chatapp.aspx.cs
+
+Paste this clean & correct code:
+
+using System;
+
+public partial class chatapp : System.Web.UI.Page
+{
+    protected void Page_Load(object sender, EventArgs e)
+    {
+        TextBox1.Text = Application["chat"].ToString();
+    }
+
+    protected void Button1_Click(object sender, EventArgs e)
+    {
+        Application.Lock();
+
+        // store username in session
+        Session["usr"] = TextBox2.Text;
+
+        if (Session["usr"] != null)
+        {
+            string msg = Session["usr"].ToString() + " : " + TextBox3.Text + "\n";
+            Application["chat"] = Application["chat"] + msg;
+            TextBox1.Text = Application["chat"].ToString();
+        }
+
+        TextBox3.Text = "";
+        Application.UnLock();
+    }
+
+    protected void Button2_Click(object sender, EventArgs e)
+    {
+        Application.Lock();
+        Application["chat"] = "";
+        Application.UnLock();
+
+        TextBox1.Text = "";
+        TextBox2.Text = "";
+        TextBox3.Text = "";
+        Session.Remove("usr");
+    }
+}
+
+⭐ PART 5 — ADD APPLICATION STATE CODE IN Global.asax
+
+Open Global.asax
+Remove everything inside
+Add this code:
+
+<%@ Application Language="C#" %>
+<script runat="server">
+
+    void Application_Start(object sender, EventArgs e)
+    {
+        Application["chat"] = "";
+    }
+
+    void Session_Start(object sender, EventArgs e)
+    {
+        Application.Lock();
+        Application["chat"] = Application["chat"] + "A new user joined the chat\n";
+        Application.UnLock();
+    }
+
+</script>
+
+⭐ PART 6 — RUN THE APPLICATION
+
+Press:
+
+F5
+
+
+Now open this page:
+
+http://localhost:xxxx/chatapp.aspx
+
+
+Open in two browsers to test multiple users:
+
+# Messages will appear for all users
+# The chat is stored in Application State
+# User name stored in Session
+
+⭐ PART 7 — EXAM WRITING POINTS (important)
+
+Write these lines in exam:
+
+# Uses Application State to store global chat messages
+# Uses Session State to remember username
+# Application.Lock() ensures thread safety
+# Global.asax initializes chat on Application_Start
+# Chat visible to all users

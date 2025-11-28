@@ -1,0 +1,71 @@
+⭐ PAGE CACHING (Output Caching) Example
+
+# Caches entire page
+# Very simple
+# No backend code needed
+# Works automatically
+
+// 1. Create a WebForm named PageCacheDemo.aspx
+// 2. Paste this code (WITH OutputCache Directive)
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="PageCacheDemo.aspx.cs"
+    Inherits="CachingDemo.PageCacheDemo" %>
+
+<%@ OutputCache Duration="20" VaryByParam="None" %>
+
+<!DOCTYPE html>
+<html>
+<body>
+    <form runat="server">
+
+        <h2>Page Caching Example</h2>
+
+        <p>Current Time:</p>
+        <asp:Label ID="lblTime" runat="server"></asp:Label>
+
+    </form>
+</body>
+</html>
+
+// 3. Code-behind (PageCacheDemo.aspx.cs)
+using System;
+
+namespace CachingDemo
+{
+    public partial class PageCacheDemo : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            lblTime.Text = DateTime.Now.ToString("hh:mm:ss tt");
+        }
+    }
+}
+
+⭐ How It Works
+# First page load
+
+Time is shown → page output is cached for 20 seconds.
+
+# Next refresh within 20 seconds
+
+The SAME cached page is shown
+(no new time, no backend execution).
+
+# After 20 seconds
+
+Cache expires → new time is shown.
+
+⭐ OUTPUT Example
+Page loaded at: 10:15:04 AM
+(refresh after 5 seconds → same time)
+Page loaded at: 10:15:04 AM
+(refresh after 25 seconds → new time)
+Page loaded at: 10:15:29 AM
+
+⭐ Exam explanation (2–3 lines)
+
+Page Caching (Output Caching) stores the complete HTML output of a page for a fixed duration, reducing processing time and improving performance. It is enabled using:
+
+<%@ OutputCache Duration="20" VaryByParam="None" %>
+
+
+If you want Fragment Caching example also, tell me!

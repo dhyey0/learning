@@ -1,0 +1,86 @@
+
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Upload.aspx.cs" Inherits="UploadFiles.Upload" %>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Upload Documents</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <h2>Upload SSC, HSC Marksheet & Photograph</h2>
+
+        <asp:FileUpload ID="FileUpload1" runat="server" AllowMultiple="true" />
+
+        <br /><br />
+
+        <asp:Button ID="btnUpload" runat="server" Text="Upload Files"
+            OnClick="btnUpload_Click" />
+
+        <br /><br />
+
+        <asp:Label ID="lblMsg" runat="server" Font-Bold="true"></asp:Label>
+
+    </form>
+</body>
+</html>
+
+
+using System;
+using System.IO;
+using System.Linq;
+
+namespace UploadFiles
+{
+    public partial class Upload : System.Web.UI.Page
+    {
+        protected void btnUpload_Click(object sender, EventArgs e)
+        {
+            lblMsg.Text = "";
+            var files = FileUpload1.PostedFiles;
+
+            if (files.Count != 3)
+            {
+                lblMsg.Text = "You must upload exactly 3 files!";
+                lblMsg.ForeColor = System.Drawing.Color.Red;
+                return;
+            }
+
+            foreach (var file in files)
+            {
+                string ext = Path.GetExtension(file.FileName).ToLower();
+
+                // PDF validation
+                if (ext == ".pdf")
+                {
+                    if (file.ContentLength > 20 * 1024)
+                    {
+                        lblMsg.Text = "PDF must be less than 20 KB.";
+                        return;
+                    }
+                }
+                // JPG validation
+                else if (ext == ".jpg" || ext == ".jpeg")
+                {
+                    if (file.ContentLength > 50 * 1024)
+                    {
+                        lblMsg.Text = "JPG photo must be less than 50 KB.";
+                        return;
+                    }
+                }
+                else
+                {
+                    lblMsg.Text = "Only PDF and JPG files allowed.";
+                    return;
+                }
+
+                // Save file
+                string path = Server.MapPath("~/Uploads/" + file.FileName);
+                file.SaveAs(path);
+            }
+
+            lblMsg.Text = "Files uploaded successfully!";
+            lblMsg.ForeColor = System.Drawing.Color.Green;
+        }
+    }
+}

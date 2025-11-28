@@ -1,0 +1,140 @@
+// 1. Create New WebForm Project (Visual Studio 2022)
+Steps:
+
+Open Visual Studio → Create new project
+
+Select ASP.NET Web Application (.NET Framework)
+
+Project Name: ChangePasswordDemo
+
+Select Web Forms
+
+Click Create
+
+A Default.aspx page will be created — we will use that.
+
+🟦 2. GUI Design (Front-end – paste in Default.aspx)
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="ChangePasswordDemo.Default" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Change Password</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <h2>Change Password</h2>
+
+        <table>
+            <tr>
+                <td>Username:</td>
+                <td><asp:TextBox ID="txtUsername" runat="server"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td>Old Password:</td>
+                <td><asp:TextBox ID="txtOldPass" runat="server" TextMode="Password"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td>New Password:</td>
+                <td><asp:TextBox ID="txtNewPass" runat="server" TextMode="Password"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td>Confirm Password:</td>
+                <td><asp:TextBox ID="txtConfirmPass" runat="server" TextMode="Password"></asp:TextBox></td>
+            </tr>
+
+            <tr>
+                <td colspan="2">
+                    <asp:Button ID="btnChange" runat="server" Text="Change Password" OnClick="btnChange_Click" />
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="2">
+                    <asp:Label ID="lblMessage" runat="server" Font-Bold="true"></asp:Label>
+                </td>
+            </tr>
+        </table>
+
+    </form>
+</body>
+</html>
+
+🟦 3. Backend C# Validation Logic (Default.aspx.cs)
+
+This code checks all conditions required in the question:
+
+using System;
+using System.Text.RegularExpressions;
+
+namespace ChangePasswordDemo
+{
+    public partial class Default : System.Web.UI.Page
+    {
+        protected void btnChange_Click(object sender, EventArgs e)
+        {
+            lblMessage.Text = "";
+            lblMessage.ForeColor = System.Drawing.Color.Red;
+
+            string username = txtUsername.Text;
+            string oldPass = txtOldPass.Text;
+            string newPass = txtNewPass.Text;
+            string confirmPass = txtConfirmPass.Text;
+
+            // i) Username should contain only characters and <= 30 length
+            if (!Regex.IsMatch(username, @"^[A-Za-z]+$") || username.Length > 30)
+            {
+                lblMessage.Text = "Username must contain only alphabets and be less than 30 characters.";
+                return;
+            }
+
+            // ii) New password should not be same as old password
+            if (newPass == oldPass)
+            {
+                lblMessage.Text = "New password cannot be same as old password.";
+                return;
+            }
+
+            // iii) Strong password validation
+            bool length = newPass.Length > 8;
+            bool number = Regex.IsMatch(newPass, @"\d");
+            bool capital = Regex.IsMatch(newPass, @"[A-Z]");
+            bool special = Regex.IsMatch(newPass, @"[!@#$%^&*(),.?"":{}|<>]");
+
+            if (!(length && number && capital && special))
+            {
+                lblMessage.Text = "Weak password";
+                return;
+            }
+            else
+            {
+                lblMessage.ForeColor = System.Drawing.Color.Green;
+                lblMessage.Text = "Strong password";
+            }
+
+            // iv) Confirm password must match new password
+            if (newPass != confirmPass)
+            {
+                lblMessage.ForeColor = System.Drawing.Color.Red;
+                lblMessage.Text = "New password and confirm password must be same.";
+                return;
+            }
+
+            // All fields are valid
+            lblMessage.ForeColor = System.Drawing.Color.Green;
+            lblMessage.Text = "Password changed successfully!";
+        }
+    }
+}
+
+!! 4. Explanation of Validation (write in exam)
+# Username Validation
+
+Must contain only alphabets
+
+Maximum length: 30 characters
+Checked using Regex:

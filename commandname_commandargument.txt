@@ -1,0 +1,96 @@
+// A (a) — Sorting Numbers Using ListBox and Two Buttons
+Requirements
+
+ListBox1 contains 5 numbers
+
+Button1 = Ascending
+
+Button2 = Descending
+
+Sorted result must appear in ListBox2
+
+Apply command name & command argument concept
+
+🟦 1. GUI Design (Default.aspx)
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="SortListBox.Default" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Sort Numbers</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <asp:ListBox ID="ListBox1" runat="server">
+            <asp:ListItem>10</asp:ListItem>
+            <asp:ListItem>5</asp:ListItem>
+            <asp:ListItem>30</asp:ListItem>
+            <asp:ListItem>2</asp:ListItem>
+            <asp:ListItem>15</asp:ListItem>
+        </asp:ListBox>
+
+        <br /><br />
+
+        <asp:Button ID="btnAsc" runat="server" Text="Ascending"
+            CommandName="sort" CommandArgument="asc"
+            OnCommand="Sort_Command" />
+
+        <asp:Button ID="btnDesc" runat="server" Text="Descending"
+            CommandName="sort" CommandArgument="desc"
+            OnCommand="Sort_Command" />
+
+        <br /><br />
+
+        <asp:ListBox ID="ListBox2" runat="server"></asp:ListBox>
+
+    </form>
+</body>
+</html>
+
+🟦 2. C# Backend (Default.aspx.cs)
+using System;
+using System.Linq;
+using System.Web.UI.WebControls;
+
+namespace SortListBox
+{
+    public partial class Default : System.Web.UI.Page
+    {
+        protected void Sort_Command(object sender, CommandEventArgs e)
+        {
+            ListBox2.Items.Clear();
+
+            // Collect numbers from ListBox1
+            var numbers = ListBox1.Items.Cast<ListItem>()
+                            .Select(i => int.Parse(i.Text))
+                            .ToList();
+
+            // Ascending or Descending based on CommandArgument
+            if (e.CommandArgument.ToString() == "asc")
+                numbers = numbers.OrderBy(n => n).ToList();
+            else
+                numbers = numbers.OrderByDescending(n => n).ToList();
+
+            // Display sorted values in ListBox2
+            foreach (var num in numbers)
+            {
+                ListBox2.Items.Add(num.ToString());
+            }
+        }
+    }
+}
+
+!! Explanation (Write in exam)
+
+Used CommandName and CommandArgument
+
+CommandName = "sort"
+
+CommandArgument = "asc" or "desc"
+
+OnCommand event calls one function for both buttons
+
+Linq is used for sorting numbers
+
+Sorted values are displayed in ListBox2

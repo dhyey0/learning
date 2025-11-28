@@ -1,0 +1,90 @@
+
+
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="CustomCalendarDemo.Default" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Custom Calendar</title>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <asp:Calendar 
+            ID="Calendar1" 
+            runat="server"
+            FirstDayOfWeek="Sunday"
+            OnDayRender="Calendar1_DayRender"
+            OnSelectionChanged="Calendar1_SelectionChanged">
+        </asp:Calendar>
+
+        <br />
+
+        <!-- Show number of days left for 15th August -->
+        <asp:Label ID="lblDaysLeft" runat="server" Font-Bold="true"></asp:Label>
+
+        <br /><br />
+
+        <!-- Show dates of selected week -->
+        <asp:Label ID="lblWeekDates" runat="server" Font-Bold="true"></asp:Label>
+
+    </form>
+</body>
+</html>
+
+
+using System;
+using System.Web.UI.WebControls;
+
+namespace CustomCalendarDemo
+{
+    public partial class Default : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                // Calculate days left for 15th August
+                DateTime today = DateTime.Today;
+                DateTime targetDate = new DateTime(today.Year, 8, 15);
+
+                if (today > targetDate)
+                    targetDate = targetDate.AddYears(1);
+
+                int daysLeft = (targetDate - today).Days;
+
+                lblDaysLeft.Text = "Days left for 15th August: " + daysLeft;
+            }
+        }
+
+        // (iii) Highlight today's date
+        protected void Calendar1_DayRender(object sender, DayRenderEventArgs e)
+        {
+            if (e.Day.Date == DateTime.Today)
+            {
+                e.Cell.BackColor = System.Drawing.Color.LightGreen;
+            }
+        }
+
+        // (iv) Show all dates of selected week
+        protected void Calendar1_SelectionChanged(object sender, EventArgs e)
+        {
+            DateTime selectedDate = Calendar1.SelectedDate;
+
+            // Find start of week (Sunday)
+            int diff = selectedDate.DayOfWeek - DayOfWeek.Sunday;
+            DateTime weekStart = selectedDate.AddDays(-diff);
+
+            // Build week date list
+            string result = "Dates of the selected week:<br/>";
+
+            for (int i = 0; i < 7; i++)
+            {
+                result += weekStart.AddDays(i).ToString("dd MMM yyyy") + "<br/>";
+            }
+
+            lblWeekDates.Text = result;
+        }
+    }
+}
+

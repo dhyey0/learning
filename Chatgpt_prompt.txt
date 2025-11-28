@@ -1,0 +1,2 @@
+[...............Viva_Defination ...........]
+complete step-by-step procedure, GUI design, front-end code, and C# backend code to run this project in Visual Studio 2022 (ASP.NET WebForms).And don't give css give simplest code

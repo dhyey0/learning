@@ -1,0 +1,140 @@
+Great — here is the complete solution using Master Page as required.
+
+You will get:
+
+# Master Page (Header + Footer + 2 ContentPlaceHolders for left & right panel)
+# Content Page that contains RadioButtonList (Male/Female) and ListBox
+# C# code-behind to load sports based on gender selection
+# Clearly structured code for exam + practical Viva
+
+// STEP 1: Create Master Page in Visual Studio
+
+Right Click Project → Add → New Item → Master Page → Name: Site.master
+
+🟦 MASTER PAGE CODE (Site.master)
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="SportsTemplate.Site" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title>Sports Event Template</title>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div style="background-color:lightblue; padding:15px; font-size:24px; text-align:center;">
+        <b>Annual Sports Event</b>
+    </div>
+
+    <div style="display:flex; min-height:350px;">
+
+        <!-- LEFT PANEL -->
+        <div style="width:50%; border-right:1px solid black; padding:20px;">
+            <asp:ContentPlaceHolder ID="LeftPanel" runat="server"></asp:ContentPlaceHolder>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div style="width:50%; padding:20px;">
+            <asp:ContentPlaceHolder ID="RightPanel" runat="server"></asp:ContentPlaceHolder>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div style="background-color:lightgray; padding:15px; text-align:center;">
+        <b>© 2025 Sports Committee</b>
+    </div>
+
+</body>
+</html>
+
+🟦 STEP 2: Create Content Page Using Master Page
+
+Right Click Project → Add → Web Form → Select "Use Master Page" → choose Site.master
+Name the page: Sports.aspx
+
+🟦 CONTENT PAGE FRONT-END (Sports.aspx)
+<%@ Page Title="" Language="C#" MasterPageFile="~/Site.master"
+    AutoEventWireup="true" CodeBehind="Sports.aspx.cs" Inherits="SportsTemplate.Sports" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="LeftPanel" runat="server">
+
+    <h3>Sports List</h3>
+    <asp:ListBox ID="lstSports" runat="server" Width="250px" Height="200px"></asp:ListBox>
+
+</asp:Content>
+
+
+<asp:Content ID="Content2" ContentPlaceHolderID="RightPanel" runat="server">
+
+    <h3>Select Category</h3>
+
+    <asp:RadioButtonList ID="rblGender" runat="server" AutoPostBack="true"
+        OnSelectedIndexChanged="rblGender_SelectedIndexChanged">
+        <asp:ListItem>Male</asp:ListItem>
+        <asp:ListItem>Female</asp:ListItem>
+    </asp:RadioButtonList>
+
+</asp:Content>
+
+🟦 STEP 3: BACK-END CODE
+Sports.aspx.cs
+using System;
+using System.Collections.Generic;
+
+namespace SportsTemplate
+{
+    public partial class Sports : System.Web.UI.Page
+    {
+        List<string> maleSports = new List<string>()
+        {
+            "Cricket", "Football", "Kabaddi", "Hockey"
+        };
+
+        List<string> femaleSports = new List<string>()
+        {
+            "Badminton", "Throwball", "Chess", "Table Tennis"
+        };
+
+        protected void rblGender_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            lstSports.Items.Clear();
+
+            if (rblGender.SelectedValue == "Male")
+            {
+                foreach (var s in maleSports)
+                    lstSports.Items.Add(s);
+            }
+            else
+            {
+                foreach (var s in femaleSports)
+                    lstSports.Items.Add(s);
+            }
+        }
+    }
+}
+
+!! FINAL OUTPUT FLOW
+
+# Page loads with header, footer, left and right panels from Master Page
+# User selects Male / Female from Right Panel
+# Corresponding sports list appears in Left Panel
+# Footer remains constant as per template
+
+📝 EXPLANATION FOR EXAM
+
+A Master Page (Site.master) is created containing a header, footer, and two content placeholders:
+
+LeftPanel
+
+RightPanel
+
+A Content Page (Sports.aspx) is created using the master page.
+
+In the right panel, a RadioButtonList with values Male and Female is placed.
+
+In the left panel, a ListBox is added to display sports events.
+
+In the SelectedIndexChanged event, two lists (maleSports and femaleSports) are used.
+
+Based on the selected gender, the corresponding sports events are loaded dynamically in the left panel.
